@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Kote</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#2563EB">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bl:#2563EB;--bl-lt:#eff6ff;--bl-dk:#1d4ed8;
+      --t1:#0f172a;--t2:#374151;--t3:#9ca3af;
+      --sf:#fff;--bg:#f8fafc;--bd:#e5e7eb;--muted:#f3f4f6;
+      --rd:#ef4444;--r:10px;--ease:.14s ease;
+      font-family:'Poppins',system-ui,sans-serif;
+    }
+    html,body{height:100%;background:var(--bg);-webkit-font-smoothing:antialiased}
+    body{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;padding:2rem}
+    .logo{height:28px;width:auto;display:block;margin-bottom:2.4rem;opacity:0;animation:up .4s ease forwards}
+    .wrap{width:100%;max-width:320px;opacity:0;animation:up .4s ease .1s forwards}
+    .eyebrow{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:1.25rem}
+    .options{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1.1rem}
+    .option{display:flex;align-items:center;gap:.85rem;padding:.88rem .95rem;border:1.5px solid var(--bd);border-radius:var(--r);background:var(--sf);cursor:pointer;transition:background var(--ease),border-color var(--ease);width:100%;text-align:left;-webkit-tap-highlight-color:transparent;font-family:inherit}
+    .option:hover,.option:active{background:var(--bg)}
+    .option.active{border-color:var(--bl);background:var(--bl-lt)}
+    .option.active .opt-icon{color:var(--bl)}
+    .option.active .opt-name{color:var(--bl)}
+    .opt-icon{color:#d1d5db;transition:color var(--ease);flex-shrink:0}
+    .opt-body{flex:1;min-width:0}
+    .opt-name{font-size:.84rem;font-weight:600;color:var(--t1);transition:color var(--ease);display:block}
+    .opt-desc{font-size:.69rem;color:var(--t3);margin-top:1px;display:block;font-weight:400}
+    .opt-check{width:17px;height:17px;border-radius:50%;border:1.5px solid var(--bd);flex-shrink:0;transition:all var(--ease);display:flex;align-items:center;justify-content:center}
+    .option.active .opt-check{background:var(--bl);border-color:var(--bl)}
+    .opt-check svg{display:none}
+    .option.active .opt-check svg{display:block}
+    .panel{overflow:hidden;max-height:0;transition:max-height .28s ease,margin-bottom .28s ease;margin-bottom:0}
+    .panel.open{max-height:220px;margin-bottom:1rem}
+    .pw-inner{position:relative}
+    .pw-inp{width:100%;border:1.5px solid var(--bd);border-radius:9px;padding:.8rem 2.8rem .8rem 1rem;font-size:.88rem;font-family:'Poppins',inherit;color:var(--t1);background:var(--sf);outline:none;transition:border-color var(--ease);letter-spacing:.06em;-webkit-text-size-adjust:100%}
+    .pw-inp::placeholder{letter-spacing:.02em;color:#d1d5db;font-size:.84rem}
+    .pw-inp:focus{border-color:var(--bl);box-shadow:0 0 0 3px var(--bl-lt)}
+    .pw-inp.err{border-color:var(--rd);animation:shake .26s ease}
+    .pw-toggle{position:absolute;right:.85rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#d1d5db;padding:0;line-height:1;transition:color var(--ease)}
+    .pw-toggle:hover{color:var(--t3)}
+    .pw-hint{display:flex;align-items:center;gap:.35rem;font-size:.66rem;color:var(--t3);margin-top:.45rem;line-height:1.4}
+    .pw-hint code{background:var(--muted);border-radius:4px;padding:1px 5px;font-size:.64rem;font-family:'Courier New',monospace;color:var(--t2)}
+    .err-msg{font-size:.69rem;color:var(--rd);margin-top:.4rem;display:none}
+    .err-msg.show{display:block}
+    .trk-row{display:flex;gap:.35rem}
+    .trk-inp{flex:1;border:1.5px solid var(--bd);border-radius:8px;padding:.72rem .85rem;font-family:'Poppins',inherit;font-size:.84rem;color:var(--t1);background:var(--sf);outline:none;transition:border-color var(--ease);text-transform:uppercase;letter-spacing:.05em;-webkit-text-size-adjust:100%}
+    .trk-inp::placeholder{text-transform:none;letter-spacing:0;color:#d1d5db}
+    .trk-inp:focus{border-color:var(--bl);box-shadow:0 0 0 3px var(--bl-lt)}
+    .trk-sbtn{padding:.72rem .95rem;background:var(--bl);color:#fff;border:none;border-radius:8px;font-family:'Poppins',inherit;font-size:.79rem;font-weight:600;cursor:pointer;transition:background var(--ease);display:flex;align-items:center;gap:.35rem;white-space:nowrap;min-height:44px}
+    .trk-sbtn:hover{background:var(--bl-dk)}
+    .trk-sbtn:disabled{opacity:.4;cursor:not-allowed}
+    .trk-fmt{font-size:.66rem;color:var(--t3);margin-top:.4rem}
+    .trk-fmt b{color:#6b7280;font-weight:500}
+    .trk-err{display:none;padding:.5rem .7rem;border:1.5px solid #fecaca;border-radius:7px;font-size:.71rem;color:var(--rd);background:#fef2f2;margin-top:.5rem;align-items:flex-start;gap:.35rem}
+    .trk-err.on{display:flex}
+    .trk-spin{display:none;justify-content:center;align-items:center;gap:.35rem;padding:.75rem 0;font-size:.69rem;color:var(--t3)}
+    .trk-spin.on{display:flex}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .trk-spin svg{animation:spin .8s linear infinite}
+    .trk-full{display:block;text-align:center;margin-top:.55rem;font-size:.68rem;color:var(--t3);text-decoration:none}
+    .trk-full:hover{color:var(--bl)}
+    .btn{width:100%;padding:.82rem;background:var(--bl);color:#fff;border:none;border-radius:var(--r);font-family:'Poppins',inherit;font-size:.86rem;font-weight:600;cursor:pointer;transition:background var(--ease);display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:46px}
+    .btn:hover{background:var(--bl-dk)}
+    .overlay{display:none;position:fixed;inset:0;background:rgba(15,23,42,.5);backdrop-filter:blur(4px);z-index:100;align-items:flex-end;justify-content:center;padding:.75rem}
+    .overlay.on{display:flex}
+    .sheet{background:var(--sf);border-radius:16px 16px 12px 12px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.24);animation:sheetUp .22s cubic-bezier(.4,0,.2,1)}
+    @keyframes sheetUp{from{transform:translateY(18px);opacity:0}to{transform:translateY(0);opacity:1}}
+    .sheet-hdr{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1.1rem .55rem;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--sf);z-index:1}
+    .sheet-ttl{font-size:.79rem;font-weight:700;color:var(--t1)}
+    .sheet-close{background:none;border:none;cursor:pointer;color:var(--t3);width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;transition:background var(--ease);padding:0}
+    .sheet-close:hover{background:var(--muted);color:var(--t1)}
+    /* inline tracking result */
+    .tk-card-hdr{padding:1rem 1.1rem .85rem;display:flex;align-items:flex-start;justify-content:space-between;gap:.7rem;border-bottom:1px solid var(--bd)}
+    .tk-label{font-size:.58rem;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:.2rem}
+    .tk-ref{font-size:.98rem;font-weight:700;color:var(--t1);font-family:'Courier New',monospace;letter-spacing:.06em;line-height:1}
+    .tk-date{font-size:.66rem;color:var(--t3);margin-top:.25rem}
+    .tk-badge{display:inline-flex;align-items:center;font-size:.64rem;font-weight:600;padding:.24rem .65rem;border-radius:20px;border:1px solid;white-space:nowrap}
+    .tk-timeline{padding:1rem 1.1rem;display:flex;flex-direction:column;border-bottom:1px solid var(--bd)}
+    .tk-step{display:flex;gap:.6rem;align-items:flex-start}
+    .tk-step-node{display:flex;flex-direction:column;align-items:center;flex-shrink:0}
+    .tk-step-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--bd);background:var(--sf);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--bd)}
+    .tk-step-line{width:1.5px;background:var(--bd);flex:1;min-height:14px;margin:3px 0}
+    .tk-done .tk-step-dot{border-color:#89F336;background:var(--sf);color:#3d8c00}
+    .tk-done .tk-step-line{background:#c8f08a}
+    .tk-active .tk-step-dot{border-color:#89F336;background:#89F336;color:#1a4200;box-shadow:0 0 0 3px #d4f7a0}
+    .tk-step-body{padding-bottom:12px;flex:1}
+    .tk-step:last-child .tk-step-body{padding-bottom:0}
+    .tk-step-lbl{font-size:.74rem;font-weight:500;color:var(--t3);padding-top:.06rem}
+    .tk-done .tk-step-lbl{color:#3d8c00;font-weight:600}
+    .tk-active .tk-step-lbl{color:#1a4200;font-weight:700}
+    .tk-step-sub{font-size:.65rem;color:#6b7280;margin-top:.2rem;padding:.2rem .5rem;background:#f0fdf4;border-left:2px solid #89F336;border-radius:4px;line-height:1.45;display:inline-block}
+    .tk-section-lbl{padding:.65rem 1.1rem .28rem;font-size:.58rem;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.08em}
+    .tk-items{border-bottom:1px solid var(--bd)}
+    .tk-item{display:flex;align-items:baseline;justify-content:space-between;gap:.7rem;padding:.5rem 1.1rem;border-bottom:1px solid var(--bd);font-size:.77rem}
+    .tk-item:last-child{border-bottom:none}
+    .tk-item-l{display:flex;flex-direction:column;gap:.06rem;min-width:0}
+    .tk-item-name{font-weight:600;color:var(--t1)}
+    .tk-item-specs{font-size:.63rem;color:var(--t3);font-style:italic}
+    .tk-item-qty{font-weight:600;color:var(--t2);white-space:nowrap;flex-shrink:0;font-size:.71rem}
+    .tk-totals{padding:.75rem 1.1rem;border-bottom:1px solid var(--bd);display:flex;flex-direction:column;gap:.24rem}
+    .tk-trow{display:flex;justify-content:space-between;align-items:baseline;font-size:.74rem;color:var(--t3)}
+    .tk-trow-sub{font-size:.69rem}
+    .tk-trow-ttc{font-size:.84rem;font-weight:700;color:var(--t1);border-top:1px solid var(--bd);margin-top:.28rem;padding-top:.44rem}
+    .tk-actions{padding:.65rem 1.1rem}
+    .tk-act-btn{display:flex;align-items:center;gap:.4rem;padding:.55rem .9rem;border:1.5px solid var(--bd);border-radius:7px;font-family:'Poppins',inherit;font-size:.72rem;font-weight:500;color:var(--t3);background:var(--sf);cursor:pointer;transition:all var(--ease);min-height:40px}
+    .tk-act-btn:hover{border-color:#89F336;color:#1a4200}
+    @keyframes up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+    @media(max-width:380px){body{padding:1.25rem}.wrap{max-width:100%}.trk-row{flex-direction:column}.trk-sbtn{justify-content:center;width:100%}}
+  </style>
+</head>
+<body>
+
+  <!-- Full Kote wordmark — same SVG used in client.html, admin.html, label.js -->
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 394.5 116.2" class="logo">
+    <path fill="#2463EB" d="M115,0v24.1c0,7.9-6.4,14.2-14.2,14.2H76.7V0H115z M38.3,0H0v115h38.3V76.7h24.6c7.6,0,13.8-6.2,13.8-13.8V38.3H38.3V0z"/>
+    <path fill="#606060" d="M100.1,114.5H76.5v-38h38v23.6C114.5,108.1,108.1,114.5,100.1,114.5z M175.2,116.2c9.2,0,17.5-1.9,24.9-5.8c7.4-3.8,13.1-9.4,17.4-16.6c4.2-7.2,6.3-15.6,6.3-25.1c0-9.6-2.1-17.9-6.3-25c-4.2-7.1-10-12.6-17.3-16.5c-7.3-3.8-15.6-5.8-24.8-5.8c-9.2,0-17.5,1.9-24.8,5.8c-7.3,3.8-13.1,9.3-17.3,16.5c-4.2,7.1-6.3,15.5-6.3,25c0,9.7,2.1,18.1,6.3,25.2c4.2,7.1,9.9,12.6,17.2,16.5C157.7,114.3,165.9,116.2,175.2,116.2z M175.2,88.2c-4.5,0-8.2-1.6-11-4.9c-2.9-3.3-4.3-8.1-4.3-14.5c0-6.3,1.5-11,4.4-14.3s6.6-4.9,11-4.9c4.4,0,8.1,1.6,11.1,4.9c3,3.3,4.5,8.1,4.5,14.3c0,6.3-1.5,11.1-4.5,14.4C183.4,86.5,179.7,88.2,175.2,88.2z M282.1,87.5c-2.7,0-4.7-0.5-5.8-1.6c-1.2-1.1-1.7-2.9-1.7-5.4v-31h16.8V22.6h-16.8V0.2H242v22.4h-11.4v26.8H242v30.5c0,23.4,11.8,35.1,35.4,35.1h14V87.5H282.1z M394.5,67.8c0-9.4-2-17.6-5.9-24.6c-4-7-9.4-12.3-16.5-16.1c-7-3.7-15.1-5.6-24.2-5.6c-9.2,0-17.4,1.9-24.5,5.8c-7.1,3.8-12.6,9.3-16.6,16.4c-4,7.1-5.9,15.5-5.9,25.1c0,9.7,2,18.1,6,25.2c4,7.1,9.6,12.6,16.6,16.5c7.1,3.8,15.2,5.8,24.3,5.8c7.6,0,14.5-1.4,20.8-4.3c6.3-2.9,11.4-6.8,15.6-11.8c4.1-5,6.9-10.7,8.3-17h-34.4c-2.3,4.8-6.2,7.2-11.5,7.2c-3.8,0-7-1.2-9.5-3.7c-2.5-2.5-3.9-6.2-4.2-11.3h61.1C394.4,72.8,394.5,70.3,394.5,67.8z M333.1,59.7c0.8-4.2,2.4-7.3,4.9-9.5c2.5-2.1,5.8-3.2,9.7-3.2c4,0,7.2,1.1,9.9,3.4c2.6,2.3,4,5.4,4,9.3H333.1z"/>
+  </svg>
+
+  <div class="wrap">
+    <div class="eyebrow">Choisir un profil</div>
+
+    <div class="options">
+      <button class="option active" id="optClient" onclick="sel('client')">
+        <span class="opt-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg></span>
+        <span class="opt-body"><span class="opt-name">Client</span><span class="opt-desc">Commandes, devis &amp; configurateur</span></span>
+        <span class="opt-check"><svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></span>
+      </button>
+      <button class="option" id="optAdmin" onclick="sel('admin')">
+        <span class="opt-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2l8 4v6c0 5-3.5 9-8 10-4.5-1-8-5-8-10V6z"/></svg></span>
+        <span class="opt-body"><span class="opt-name">Administrateur</span><span class="opt-desc">Gestion de la plateforme</span></span>
+        <span class="opt-check"><svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></span>
+      </button>
+      <button class="option" id="optTrack" onclick="sel('track')">
+        <span class="opt-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg></span>
+        <span class="opt-body"><span class="opt-name">Suivi commande</span><span class="opt-desc">Rechercher l'etat d'une commande</span></span>
+        <span class="opt-check"><svg width="8" height="8" viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="2"><polyline points="1.5,5 4,7.5 8.5,2.5"/></svg></span>
+      </button>
+    </div>
+
+    <div class="panel" id="pwPanel">
+      <div class="pw-inner">
+        <input class="pw-inp" type="password" id="pwInput" placeholder="Mot de passe"
+          onkeydown="if(event.key==='Enter')go()" oninput="clearErr()" autocomplete="current-password"/>
+        <button class="pw-toggle" onclick="togglePw()" tabindex="-1">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div class="err-msg" id="errMsg">Mot de passe incorrect.</div>
+      <div class="pw-hint">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Usage temporaire &mdash; indice : <code>admin</code>
+      </div>
+    </div>
+
+    <div class="panel" id="trkPanel">
+      <div>
+        <div class="trk-row">
+          <input class="trk-inp" id="idxInp" type="text" placeholder="Ref. commande"
+            autocomplete="off" autocapitalize="characters"
+            onkeydown="if(event.key==='Enter')idxSearch()">
+          <button class="trk-sbtn" id="idxBtn" onclick="idxSearch()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            Chercher
+          </button>
+        </div>
+        <div class="trk-fmt">Format : <b>KTE-XXXXXX</b></div>
+        <div class="trk-err" id="idxErr">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <span id="idxErrMsg">Introuvable.</span>
+        </div>
+        <div class="trk-spin" id="idxSpin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" width="13" height="13" style="opacity:.4"><path d="M21 12a9 9 0 11-6.219-8.56"/></svg>
+          Recherche&hellip;
+        </div>
+        <a href="tracking.html" class="trk-full">Ouvrir la page dediee &rarr;</a>
+      </div>
+    </div>
+
+    <button class="btn" id="btnGo" onclick="go()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span id="btnLabel">Acceder</span>
+    </button>
+  </div>
+
+  <div class="overlay" id="overlay" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet">
+      <div class="sheet-hdr">
+        <div class="sheet-ttl" id="sheetTitle">Suivi de commande</div>
+        <button class="sheet-close" onclick="closeSheet()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+<script src="js/config.js"></script>
+<script>
+  const PW = 'admin';
+  let role = 'client';
+
+  function sel(r) {
+    role = r;
+    ['client','admin','track'].forEach(k => {
+      document.getElementById('opt'+k.charAt(0).toUpperCase()+k.slice(1)).classList.toggle('active', r===k);
+    });
+    document.getElementById('pwPanel').classList.toggle('open',  r==='admin');
+    document.getElementById('trkPanel').classList.toggle('open', r==='track');
+    document.getElementById('btnGo').style.display = r==='track' ? 'none' : 'flex';
+    clearErr();
+    if (r==='admin') setTimeout(()=>document.getElementById('pwInput').focus(), 290);
+    if (r==='track') setTimeout(()=>document.getElementById('idxInp').focus(),  290);
+  }
+
+  function go() {
+    if (role==='client') { location.href='client.html'; return; }
+    const inp = document.getElementById('pwInput');
+    if (inp.value===PW) { location.href='admin.html'; return; }
+    inp.classList.add('err');
+    document.getElementById('errMsg').classList.add('show');
+    inp.value=''; setTimeout(()=>inp.classList.remove('err'),280); inp.focus();
+  }
+
+  function clearErr() {
+    document.getElementById('pwInput').classList.remove('err');
+    document.getElementById('errMsg').classList.remove('show');
+  }
+
+  function togglePw() {
+    const i = document.getElementById('pwInput');
+    i.type = i.type==='password' ? 'text' : 'password';
+  }
+
+  const SUPA_URL = window.SUPABASE_URL||'', SUPA_KEY = window.SUPABASE_ANON_KEY||'';
+  const ST = {
+    nouveau:{label:'Nouveau',dot:'#f59e0b'},en_cours:{label:'En cours',dot:'#2563eb'},
+    en_impression:{label:'Impression',dot:'#7c3aed'},finition:{label:'Finition',dot:'#0891b2'},
+    conception:{label:'Conception',dot:'#7c3aed'},
+    pret:{label:'Pret',dot:'#16a34a'},livre:{label:'Livre',dot:'#059669'},annule:{label:'Annule',dot:'#ef4444'}
+  };
+  const STEPS_BASE=[
+    {key:['nouveau','en_cours','conception','en_impression','finition','pret','livre'],label:'Commande recue',sub:'Enregistree et confirmee.'},
+    {key:['en_cours','conception','en_impression','finition','pret','livre'],label:'En traitement',sub:'Votre dossier est en preparation.'},
+    {key:['en_impression','finition','pret','livre'],label:'En impression',sub:"Vos fichiers sont en cours d'impression."},
+    {key:['finition','pret','livre'],label:'Finition',sub:'Decoupe, pelliculage ou faconnage.'},
+    {key:['pret','livre'],label:'Pret',sub:'Votre commande est prete.'},
+    {key:['livre'],label:'Livre - Termine',sub:'Commande remise. Merci.'}
+  ];
+  const STEP_CONC={key:['conception','en_impression','finition','pret','livre'],label:'Conception graphique',sub:'Nos graphistes travaillent sur votre design.',isConception:true};
+  const fmtN=n=>(n||0).toLocaleString('fr-FR');
+  const fmt=n=>(n||0).toLocaleString('fr-MA',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+  async function fetchOrder(ref){
+    if(!SUPA_URL||!SUPA_KEY) throw new Error('Config manquante');
+    const r=await fetch(SUPA_URL+'/rest/v1/kote_orders?ref=eq.'+encodeURIComponent(ref)+'&select=*&limit=1',{headers:{apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY}});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    const rows=await r.json(); return rows.length?rows[0]:null;
+  }
+
+  function buildHTML(ord,resetFn){
+    const p=ord.payload||{},items=p.items||[];
+    const ttc=ord.total_ttc||Math.round((ord.total_ht||0)*1.2*100)/100;
+    const del=p.totals?.del||0,st=ST[ord.status||'nouveau']||ST.nouveau,ann=ord.status==='annule';
+    const d=ord.created_at?new Date(ord.created_at).toLocaleDateString('fr-MA',{day:'2-digit',month:'long',year:'numeric'}):'--';
+    const hasDesign=items.some(i=>i.snap?.designOption==='service'&&i.snap?.designTier);
+    const steps=hasDesign?[...STEPS_BASE.slice(0,2),STEP_CONC,...STEPS_BASE.slice(2)]:STEPS_BASE;
+    const stepsH=steps.map((s,i)=>{
+      const done=!ann&&s.key.includes(ord.status||'nouveau');
+      const active=done&&(i===steps.length-1||!steps[i+1].key.includes(ord.status||'nouveau'));
+      const last=i===steps.length-1,cls=active?'tk-active':done?'tk-done':'';
+      const ds=s.isConception&&active?'border-color:#7c3aed;background:#7c3aed;color:#fff;box-shadow:0 0 0 3px #ede9fe':s.isConception&&done?'border-color:#a78bfa;color:#7c3aed':'';
+      return '<div class="tk-step '+cls+'"><div class="tk-step-node"><div class="tk-step-dot"'+(ds?' style="'+ds+'"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" width="9" height="9">'+(done?'<polyline points="4 12 9 17 20 7"/>':'<circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>')+'</svg></div>'+(last?'':'<div class="tk-step-line"></div>')+'</div><div class="tk-step-body"><div class="tk-step-lbl">'+s.label+'</div>'+(active?'<div class="tk-step-sub">'+s.sub+'</div>':'')+'</div></div>';
+    }).join('');
+    const annH=ann?'<div class="tk-step"><div class="tk-step-node"><div class="tk-step-dot" style="background:#ef4444;border-color:#ef4444;color:#fff"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" width="8" height="8"><path d="M18 6L6 18M6 6l12 12"/></svg></div></div><div class="tk-step-body"><div class="tk-step-lbl" style="color:#ef4444">Annulee</div></div></div>':'';
+    const iH=items.map(i=>'<div class="tk-item"><div class="tk-item-l"><span class="tk-item-name">'+i.prodName+'</span>'+(i.specs?'<span class="tk-item-specs">'+i.specs+'</span>':'')+'</div><span class="tk-item-qty">'+fmtN(i.quantity)+' ex.</span></div>').join('');
+    return '<div class="tk-card-hdr"><div><div class="tk-label">Reference</div><div class="tk-ref">'+ord.ref+'</div><div class="tk-date">'+d+'</div></div><div style="display:flex;flex-direction:column;align-items:flex-end;gap:.3rem"><div class="tk-badge" style="color:'+st.dot+';background:'+st.dot+'18;border-color:'+st.dot+'35"><span style="display:inline-block;width:5px;height:5px;border-radius:50%;background:'+st.dot+';margin-right:5px;vertical-align:middle"></span>'+st.label+'</div><div style="font-size:.63rem;color:#9ca3af">'+(del>0?'<span style="color:#0891b2">Livraison</span>':'Retrait boutique')+'</div></div></div><div class="tk-timeline">'+stepsH+annH+'</div>'+(items.length?'<div class="tk-section-lbl">Produits</div><div class="tk-items">'+iH+'</div>':'')+'<div class="tk-totals"><div class="tk-trow"><span>Sous-total HT</span><span>'+fmt(ord.total_ht)+' DH</span></div>'+(del>0?'<div class="tk-trow tk-trow-sub"><span>Livraison</span><span>+'+fmt(del)+' DH</span></div>':'')+'<div class="tk-trow tk-trow-sub"><span>TVA 20%</span><span>'+fmt(ttc-(ord.total_ht||0))+' DH</span></div><div class="tk-trow tk-trow-ttc"><span>Total TTC</span><span>'+fmt(ttc)+' DH</span></div></div><div class="tk-actions"><button class="tk-act-btn" onclick="'+resetFn+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="11" height="11"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Nouvelle recherche</button></div>';
+  }
+
+  async function idxSearch(){
+    const ref=document.getElementById('idxInp').value.trim().toUpperCase();
+    if(!ref){document.getElementById('idxInp').focus();return;}
+    const btn=document.getElementById('idxBtn'),spin=document.getElementById('idxSpin'),err=document.getElementById('idxErr');
+    err.className='trk-err';btn.disabled=true;spin.className='trk-spin on';
+    try{
+      const ord=await fetchOrder(ref);
+      if(!ord){document.getElementById('idxErrMsg').innerHTML='<b>'+ref+'</b> introuvable.';err.className='trk-err on';}
+      else{document.getElementById('sheetTitle').textContent='Commande '+ord.ref;document.getElementById('sheetBody').innerHTML=buildHTML(ord,'closeSheet()');document.getElementById('overlay').className='overlay on';}
+    }catch(e){document.getElementById('idxErrMsg').textContent='Erreur : '+e.message;err.className='trk-err on';}
+    finally{btn.disabled=false;spin.className='trk-spin';}
+  }
+
+  function closeSheet(){
+    document.getElementById('overlay').className='overlay';
+    document.getElementById('sheetBody').innerHTML='';
+    document.getElementById('idxInp').value='';
+    document.getElementById('idxErr').className='trk-err';
+  }
+</script>
+</body>
+</html>
